@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Gabriele Martire</title>
-<meta name="description" content="Gabriele Martire — Ingegner, System Integrator Engineer. Latina, Italia.">
+<meta name="description" content="Gabriele Martire — System Integrator Engineer, Project Manager. Latina, Italia.">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🃏</text></svg>">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -134,7 +134,7 @@
       calc(var(--sx, 0) * 1px)  calc(1px + var(--sy, 0) * 1px)  0 rgba(255,255,255,.85),
       0 0 1px rgba(0,0,0,.12);
   }
-  .title, .address, .company, .back h2, .links a span:last-child { color: rgba(70, 66, 58, .85) !important; }
+  .title, .address, .company { color: rgba(70, 66, 58, .85) !important; }
 
   /* front layout */
   .front { padding: 7% 7.5%; display: flex; align-items: center; justify-content: center; }
@@ -169,30 +169,16 @@
     color: var(--ink-soft);
   }
 
-  /* back layout */
-  .back { padding: 8% 9%; display: flex; flex-direction: column; justify-content: center; gap: 1.1em; }
-  .back h2 {
-    font-family: "Cormorant SC", serif;
-    font-weight: 500;
-    font-size: calc(var(--w) * .031);
-    letter-spacing: .4em;
-    color: var(--ink-soft);
-    text-align: center;
-  }
-  .rule { height: 1px; background: linear-gradient(90deg, transparent, rgba(43,42,39,.35), transparent); }
-  .links { list-style: none; display: grid; gap: .55em; }
-  .links a {
-    display: flex; justify-content: space-between; align-items: baseline;
-    color: var(--ink);
+  /* back layout: just the two contacts, divided by a fading rule */
+  .back { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: calc(var(--w) * .035); }
+  .rule { width: 62%; height: 1px; background: linear-gradient(90deg, transparent, rgba(43,42,39,.4), transparent); }
+  .contact {
     text-decoration: none;
-    font-size: calc(var(--w) * .033);
-    letter-spacing: .06em;
-    border-bottom: 1px dotted rgba(43,42,39,.25);
-    padding-bottom: .2em;
-    transition: color .2s, letter-spacing .3s;
+    font-size: calc(var(--w) * .036);
+    letter-spacing: .08em;
+    transition: letter-spacing .3s;
   }
-  .links a span:last-child { color: var(--ink-soft); font-style: italic; font-size: .85em; }
-  .links a:hover { letter-spacing: .1em; color: #000; }
+  .contact:hover { letter-spacing: .11em; }
 
   .quote {
     position: fixed; bottom: 1.6rem; left: 0; right: 0;
@@ -220,18 +206,15 @@
           </div>
           <div class="center raised">
             <h1 class="name">Gabriele Martire</h1>
-            <p class="title">Ingegner</p>
+            <p class="title">Project Manager</p>
           </div>
           <p class="address raised">Latina, Italia</p>
         </section>
 
         <section class="face back"><div class="gloss"></div>
-          <h2 class="raised">Recapiti</h2>
+          <a class="contact raised" href="mailto:gabriele.martire@gmail.com"><span>gabriele.martire@gmail.com</span></a>
           <div class="rule"></div>
-          <ul class="links raised">
-            <li><a href="mailto:gabriele.martire@gmail.com"><span>Email</span><span>gabriele.martire@gmail.com</span></a></li>
-            <li><a href="https://github.com/gabrielemartire" target="_blank" rel="noopener"><span>GitHub</span><span>@gabrielemartire</span></a></li>
-          </ul>
+          <a class="contact raised" href="https://github.com/gabrielemartire" target="_blank" rel="noopener"><span>github.com/gabrielemartire</span></a>
         </section>
       </div>
     </div>
