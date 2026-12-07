@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Gabriele Martire</title>
-<meta name="description" content="Gabriele Martire — DevOps &amp; Backend Developer, Roma.">
+<meta name="description" content="Gabriele Martire — Ingegner, System Integrator Engineer. Latina, Italia.">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🃏</text></svg>">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -31,17 +31,35 @@
     -webkit-font-smoothing: antialiased;
   }
 
+  :root { --w: min(88vw, 520px); }
+  @media (orientation: portrait) and (max-width: 700px) {
+    :root { --w: min(70svh, 149vw, 560px); }
+    .quote { font-size: .78rem; bottom: 1rem; }
+    .stage { gap: 2rem; }
+  }
   .stage {
-    perspective: 1400px;
     display: grid;
     place-items: center;
     gap: 3.2rem;
   }
 
   /* outer: tilt following the pointer */
+  .slot {
+    position: relative;
+    perspective: 1400px;
+    width: var(--w);
+    height: calc(var(--w) / 1.75);
+  }
+  @media (orientation: portrait) and (max-width: 700px) {
+    .slot { width: calc(var(--w) / 1.75); height: var(--w); }
+  }
   .tilt {
-    width: min(88vw, 520px);
-    aspect-ratio: 3.5 / 2;
+    position: absolute; left: 50%; top: 50%;
+    width: var(--w);
+    height: calc(var(--w) / 1.75);
+    margin-left: calc(var(--w) / -2);
+    margin-top: calc(var(--w) / -3.5);
+    -webkit-tap-highlight-color: transparent;
     transform-style: preserve-3d;
     cursor: pointer;
     will-change: transform;
@@ -124,7 +142,7 @@
   .front .address { position: absolute; bottom: 7%; left: 7.5%; right: 7.5%; }
   .corner-row {
     display: flex; justify-content: space-between;
-    font-size: clamp(.62rem, 1.9vw, .82rem);
+    font-size: calc(var(--w) * .025);
     letter-spacing: .08em;
     color: var(--ink-soft);
   }
@@ -133,19 +151,19 @@
   .name {
     font-family: "Cormorant SC", "Cormorant Garamond", serif;
     font-weight: 600;
-    font-size: clamp(1.25rem, 5.2vw, 2.05rem);
+    font-size: calc(var(--w) * .063);
     letter-spacing: .14em;
   }
   .title {
     margin-top: .35em;
-    font-size: clamp(.72rem, 2.3vw, 1rem);
+    font-size: calc(var(--w) * .031);
     letter-spacing: .32em;
     text-transform: uppercase;
     color: var(--ink-soft);
   }
   .address {
     text-align: center;
-    font-size: clamp(.6rem, 1.8vw, .78rem);
+    font-size: calc(var(--w) * .024);
     letter-spacing: .22em;
     text-transform: uppercase;
     color: var(--ink-soft);
@@ -156,7 +174,7 @@
   .back h2 {
     font-family: "Cormorant SC", serif;
     font-weight: 500;
-    font-size: clamp(.75rem, 2.4vw, 1rem);
+    font-size: calc(var(--w) * .031);
     letter-spacing: .4em;
     color: var(--ink-soft);
     text-align: center;
@@ -167,7 +185,7 @@
     display: flex; justify-content: space-between; align-items: baseline;
     color: var(--ink);
     text-decoration: none;
-    font-size: clamp(.82rem, 2.6vw, 1.08rem);
+    font-size: calc(var(--w) * .033);
     letter-spacing: .06em;
     border-bottom: 1px dotted rgba(43,42,39,.25);
     padding-bottom: .2em;
@@ -176,15 +194,6 @@
   .links a span:last-child { color: var(--ink-soft); font-style: italic; font-size: .85em; }
   .links a:hover { letter-spacing: .1em; color: #000; }
 
-  .hint {
-    font-size: .8rem;
-    letter-spacing: .35em;
-    text-transform: uppercase;
-    color: rgba(239,232,214,.35);
-    text-align: center;
-    user-select: none;
-    transition: opacity .6s;
-  }
   .quote {
     position: fixed; bottom: 1.6rem; left: 0; right: 0;
     text-align: center;
@@ -202,11 +211,12 @@
 </head>
 <body>
   <main class="stage">
+    <div class="slot">
     <div class="tilt" id="tilt" role="button" tabindex="0" aria-label="Biglietto da visita: clicca per girarlo">
       <div class="card" id="card">
         <section class="face front"><div class="gloss"></div>
           <div class="corner-row raised" style="justify-content: flex-end">
-            <span class="company">Tecno-Electric<br>System Integrator Engineer<br>Project Manager</span>
+            <span class="company">Tecno-Electric<br>System Integrator Engineer</span>
           </div>
           <div class="center raised">
             <h1 class="name">Gabriele Martire</h1>
@@ -225,18 +235,20 @@
         </section>
       </div>
     </div>
-    <p class="hint" id="hint">clicca per girarlo</p>
+    </div>
   </main>
   <p class="quote">“Guarda che sottile tonalità bianco sporco. Lo spessore di buon gusto. Oddio… ha persino la filigrana.”</p>
 
 <script>
   const tilt = document.getElementById('tilt');
   const card = document.getElementById('card');
-  const hint = document.getElementById('hint');
   const faces = card.querySelectorAll('.face');
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-  // current and target angles; mouse sets the target, otherwise it floats on its own
+  const portraitMQ = matchMedia('(orientation: portrait) and (max-width: 700px)');
+  const clamp = (v, m) => Math.max(-m, Math.min(m, v));
+
+  // tx/ty are the target tilt in SCREEN axes; rx/ry are the card's own (local) angles
   let rx = 6, ry = -8, tx = 6, ty = -8, lastMove = -1e9;
 
   document.addEventListener('pointermove', e => {
@@ -244,20 +256,49 @@
     const r = tilt.getBoundingClientRect();
     const x = (e.clientX - (r.left + r.width / 2)) / (r.width / 2);
     const y = (e.clientY - (r.top + r.height / 2)) / (r.height / 2);
-    ty = Math.max(-1, Math.min(1, x)) * 18;
-    tx = Math.max(-1, Math.min(1, y)) * -14;
+    ty = clamp(x, 1) * 18;
+    tx = clamp(y, 1) * -14;
     lastMove = performance.now();
   });
 
-  function frame(t) {
-    if (performance.now() - lastMove > 2500) {   // idle: gentle drift
-      tx = 6 + Math.sin(t / 2100) * 6;
-      ty = Math.sin(t / 2900) * 14;
+  // gyroscope: follows the phone just a little, slowly re-centring on how it's held
+  let gyro = null, b0 = null, g0 = null;
+  function onOrient(e) {
+    if (e.beta == null || e.gamma == null) return;
+    if (b0 === null) { b0 = e.beta; g0 = e.gamma; }
+    b0 += (e.beta - b0) * 0.01;
+    g0 += (e.gamma - g0) * 0.01;
+    gyro = { x: clamp((e.beta - b0) * 0.3, 7), y: clamp((e.gamma - g0) * -0.3, 7) };
+  }
+  function enableGyro() {
+    const D = window.DeviceOrientationEvent;
+    if (!D) return;
+    if (typeof D.requestPermission === 'function') {         // iOS: needs a tap
+      D.requestPermission().then(s => { if (s === 'granted') addEventListener('deviceorientation', onOrient); }).catch(() => {});
+    } else {
+      addEventListener('deviceorientation', onOrient);
     }
-    rx += (tx - rx) * 0.08;
-    ry += (ty - ry) * 0.08;
-    const lift = Math.sin(t / 1800) * 5;
-    tilt.style.transform = `translateY(${lift}px) rotateX(${rx}deg) rotateY(${ry}deg)`;
+  }
+  if (!(window.DeviceOrientationEvent && typeof DeviceOrientationEvent.requestPermission === 'function')) enableGyro();
+
+  function frame(t) {
+    const idle = performance.now() - lastMove > 2500;
+    if (gyro) {                                   // phone: gyro + a whisper of drift
+      tx = gyro.x + 3 + Math.sin(t / 2100) * 1.5;
+      ty = gyro.y + Math.sin(t / 2900) * 2;
+    } else if (idle) {                            // desktop idle: gentle drift
+      const small = portraitMQ.matches;
+      tx = (small ? 3 : 6) + Math.sin(t / 2100) * (small ? 2 : 6);
+      ty = Math.sin(t / 2900) * (small ? 4 : 14);
+    }
+    // in portrait the card is turned 90deg: map screen-axis tilt into the card's own axes
+    const portrait = portraitMQ.matches;
+    const lx = portrait ? ty : tx;
+    const ly = portrait ? -tx : ty;
+    rx += (lx - rx) * 0.08;
+    ry += (ly - ry) * 0.08;
+    const lift = Math.sin(t / 1800) * (portrait ? 3 : 5);
+    tilt.style.transform = `translateY(${lift}px)${portrait ? ' rotateZ(90deg)' : ''} rotateX(${rx}deg) rotateY(${ry}deg)`;
 
     // light comes from top-left: the sheen slides opposite to the tilt
     const flipped = card.classList.contains('flipped');
@@ -277,10 +318,11 @@
   }
   requestAnimationFrame(frame);
 
+  let askedGyro = false;
   function flip(e) {
     if (e.target.closest('a')) return; // links work normally
+    if (!askedGyro) { askedGyro = true; if (typeof window.DeviceOrientationEvent?.requestPermission === 'function') enableGyro(); }
     card.classList.toggle('flipped');
-    hint.textContent = card.classList.contains('flipped') ? 'clicca per tornare' : 'clicca per girarlo';
   }
   tilt.addEventListener('click', flip);
   tilt.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); flip(e); } });
