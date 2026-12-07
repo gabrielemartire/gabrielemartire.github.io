@@ -117,6 +117,7 @@
   /* front layout */
   .front { padding: 7% 7.5%; display: flex; align-items: center; justify-content: center; }
   .front .corner-row { position: absolute; top: 7%; left: 7.5%; right: 7.5%; }
+  .front .address { position: absolute; bottom: 7%; left: 7.5%; right: 7.5%; }
   .corner-row {
     display: flex; justify-content: space-between;
     font-size: clamp(.62rem, 1.9vw, .82rem);
@@ -200,14 +201,14 @@
     <div class="tilt" id="tilt" role="button" tabindex="0" aria-label="Biglietto da visita: clicca per girarlo">
       <div class="card" id="card">
         <section class="face front"><div class="gloss"></div>
-          <div class="corner-row raised">
-            <span>Italia</span>
+          <div class="corner-row raised" style="justify-content: flex-end">
             <span class="company">Tecno-Electric<br>System Integrator &amp; Project Manager</span>
           </div>
           <div class="center raised">
             <h1 class="name">Gabriele Martire</h1>
             <p class="title">Ingegner</p>
           </div>
+          <p class="address raised">Latina, Italia</p>
         </section>
 
         <section class="face back"><div class="gloss"></div>
