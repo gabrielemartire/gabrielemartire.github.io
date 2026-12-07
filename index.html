@@ -1,341 +1,281 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="it">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Document</title>
-    <!-- CSS -->
-    <link rel="stylesheet" href="./style.css">
-    <!-- JavaScript Bundle with Popper -->
-    <script
-      src="https://cdn.jsdelivr.net/npm/bootstrap@5.2.0/dist/js/bootstrap.bundle.min.js"
-      integrity="sha384-A3rJD856KowSb7dwlZdYEkO39Gagi7vIsF0jrRAoQmDKKtQBHUuLZ9AsSv4jD4Xa"
-      crossorigin="anonymous"
-    ></script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gabriele Martire</title>
+<meta name="description" content="Il mio biglietto da visita. Guarda che sottile eleganza.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🃏</text></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600&family=Cormorant+SC:wght@500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bone: #efe8d6;
+    --bone-dark: #e2d9c1;
+    --ink: #2b2a27;
+    --ink-soft: #5d5a52;
+    --bg: #121110;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; }
+  body {
+    background:
+      radial-gradient(ellipse 60% 50% at 50% 42%, #2a2724 0%, transparent 70%),
+      radial-gradient(ellipse at center, #1a1817 0%, var(--bg) 70%);
+    color: var(--bone);
+    font-family: "Cormorant Garamond", Garamond, "Times New Roman", serif;
+    display: grid;
+    place-items: center;
+    overflow: hidden;
+    -webkit-font-smoothing: antialiased;
+  }
 
-    <!-- font awesome -->
-    <script
-      src="https://kit.fontawesome.com/71c2c455b7.js"
-      crossorigin="anonymous"
-    ></script>
+  .stage {
+    perspective: 1400px;
+    display: grid;
+    place-items: center;
+    gap: 3.2rem;
+  }
 
-    <!-- google fonts -->
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Bellota:ital,wght@0,300;0,400;0,700;1,300;1,400;1,700&display=swap" rel="stylesheet">
-    <link href="https://fonts.googleapis.com/css2?family=Libre+Baskerville:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
-    <link href="https://fonts.googleapis.com/css2?family=Philosopher:ital,wght@0,400;0,700;1,400;1,700&display=swap" rel="stylesheet">
-    <link href="https://fonts.googleapis.com/css2?family=League+Spartan:wght@100..900&display=swap" rel="stylesheet">
-    <link href="https://fonts.googleapis.com/css2?family=Varela&display=swap" rel="stylesheet">
-    <link href="https://fonts.googleapis.com/css2?family=BenchNine:wght@300;400;700&display=swap" rel="stylesheet">
-    <link href="https://fonts.googleapis.com/css2?family=Saira+Semi+Condensed:wght@100;200;300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+  /* outer: tilt following the pointer */
+  .tilt {
+    width: min(88vw, 520px);
+    aspect-ratio: 3.5 / 2;
+    transform-style: preserve-3d;
+    cursor: pointer;
+    will-change: transform;
+  }
 
-    <!-- aos -->
-    <link rel="stylesheet" href="https://unpkg.com/aos@next/dist/aos.css" />
+  /* inner: flip on click */
+  .card {
+    position: relative;
+    width: 100%; height: 100%;
+    transform-style: preserve-3d;
+    transition: transform 0.9s cubic-bezier(.65,0,.25,1.15);
+  }
+  .card.flipped { transform: rotateY(180deg); }
 
-    <!-- tag site banner icon -->
-    <link rel="icon" href="./img/favicon.ico" />
+  .face {
+    position: absolute; inset: 0;
+    backface-visibility: hidden;
+    -webkit-backface-visibility: hidden;
+    border-radius: 3px;
+    overflow: hidden;
+    color: var(--ink);
+    background:
+      radial-gradient(circle at 20% 15%, rgba(255,255,255,.35), transparent 55%),
+      linear-gradient(160deg, var(--bone) 0%, var(--bone-dark) 100%);
+    box-shadow:
+      0 1px 0 rgba(255,255,255,.6) inset,
+      0 0 0 1px rgba(0,0,0,.05),
+      0 30px 60px -12px rgba(0,0,0,.75),
+      0 18px 30px -18px rgba(0,0,0,.6);
+  }
+  /* paper grain */
+  .face::before {
+    content: "";
+    position: absolute; inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.4 0 0 0 0 0.35 0 0 0 0 0.25 0 0 0 .25 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+    mix-blend-mode: multiply;
+    opacity: .55;
+    pointer-events: none;
+  }
+  /* glossy coating: specular sweep + hotspot, driven by tilt */
+  .face::after {
+    content: "";
+    position: absolute; inset: 0;
+    background:
+      linear-gradient(var(--ga, 115deg),
+        transparent calc(var(--gp, 50%) - 28%),
+        rgba(255,255,255,.10) calc(var(--gp, 50%) - 12%),
+        rgba(255,255,255,.55) var(--gp, 50%),
+        rgba(255,255,255,.10) calc(var(--gp, 50%) + 12%),
+        transparent calc(var(--gp, 50%) + 28%)),
+      radial-gradient(circle at var(--gx, 30%) var(--gy, 30%), rgba(255,255,255,.65), transparent 38%);
+    mix-blend-mode: soft-light;
+    opacity: var(--go, .7);
+    pointer-events: none;
+  }
+  .face .gloss {
+    position: absolute; inset: 0;
+    background: radial-gradient(ellipse 45% 30% at var(--gx, 30%) var(--gy, 30%), rgba(255,255,255,.35), transparent 70%);
+    mix-blend-mode: screen;
+    opacity: calc(var(--go, .7) * .8);
+    pointer-events: none;
+    z-index: 2;
+  }
+  .back { transform: rotateY(180deg); }
 
+  /* raised lettering */
+  .raised {
+    text-shadow:
+      0 1px 0 rgba(255,255,255,.7),
+      0 -1px 0 rgba(0,0,0,.08);
+  }
+
+  /* front layout */
+  .front { padding: 7% 7.5%; display: grid; grid-template-rows: auto 1fr auto; }
+  .corner-row {
+    display: flex; justify-content: space-between;
+    font-size: clamp(.62rem, 1.9vw, .82rem);
+    letter-spacing: .08em;
+    color: var(--ink-soft);
+  }
+  .center { align-self: center; text-align: center; }
+  .name {
+    font-family: "Cormorant SC", "Cormorant Garamond", serif;
+    font-weight: 600;
+    font-size: clamp(1.25rem, 5.2vw, 2.05rem);
+    letter-spacing: .14em;
+  }
+  .title {
+    margin-top: .35em;
+    font-size: clamp(.72rem, 2.3vw, 1rem);
+    letter-spacing: .32em;
+    text-transform: uppercase;
+    color: var(--ink-soft);
+  }
+  .address {
+    text-align: center;
+    font-size: clamp(.6rem, 1.8vw, .78rem);
+    letter-spacing: .22em;
+    text-transform: uppercase;
+    color: var(--ink-soft);
+  }
+
+  /* back layout */
+  .back { padding: 8% 9%; display: flex; flex-direction: column; justify-content: center; gap: 1.1em; }
+  .back h2 {
+    font-family: "Cormorant SC", serif;
+    font-weight: 500;
+    font-size: clamp(.75rem, 2.4vw, 1rem);
+    letter-spacing: .4em;
+    color: var(--ink-soft);
+    text-align: center;
+  }
+  .rule { height: 1px; background: linear-gradient(90deg, transparent, rgba(43,42,39,.35), transparent); }
+  .links { list-style: none; display: grid; gap: .55em; }
+  .links a {
+    display: flex; justify-content: space-between; align-items: baseline;
+    color: var(--ink);
+    text-decoration: none;
+    font-size: clamp(.82rem, 2.6vw, 1.08rem);
+    letter-spacing: .06em;
+    border-bottom: 1px dotted rgba(43,42,39,.25);
+    padding-bottom: .2em;
+    transition: color .2s, letter-spacing .3s;
+  }
+  .links a span:last-child { color: var(--ink-soft); font-style: italic; font-size: .85em; }
+  .links a:hover { letter-spacing: .1em; color: #000; }
+
+  .hint {
+    font-size: .8rem;
+    letter-spacing: .35em;
+    text-transform: uppercase;
+    color: rgba(239,232,214,.35);
+    text-align: center;
+    user-select: none;
+    transition: opacity .6s;
+  }
+  .quote {
+    position: fixed; bottom: 1.6rem; left: 0; right: 0;
+    text-align: center;
+    font-style: italic;
+    font-size: .95rem;
+    color: rgba(239,232,214,.28);
+    letter-spacing: .04em;
+    padding: 0 1rem;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .card { transition-duration: .01s; }
+  }
+</style>
 </head>
 <body>
-    <div class="card-container container" style="width: auto !important;" >
+  <main class="stage">
+    <div class="tilt" id="tilt" role="button" tabindex="0" aria-label="Biglietto da visita: clicca per girarlo">
+      <div class="card" id="card">
+        <section class="face front"><div class="gloss"></div>
+          <div class="corner-row raised">
+            <span>github / gabrielemartire</span>
+            <span>est. sempre</span>
+          </div>
+          <div class="center raised">
+            <h1 class="name">Gabriele Martire</h1>
+            <p class="title">Siti inutili &amp; affini</p>
+          </div>
+          <p class="address raised">gabrielemartire.github.io</p>
+        </section>
 
-        <div class="card-body" style="width: auto;">
-            <h4 class="text-focus">Gabriele Martire</h4>
-            <img class="picProfile" src="img/imgMe.jpg" class="img-fluid rounded-start"/>
-            <div>
-                <a class="social github" target="_blank" style="padding: 0px 6px;" href="https://github.com/gabrielemartire" >
-                    <i class="fa-brands fa-github"></i>
-                </a>
-                <a class="social linkedin" target="_blank" style="padding: 0px 6px;" href="https://www.linkedin.com/in/gabriele-martire-33429395/" >
-                    <i class="fa-brands fa-linkedin"></i>
-                </a>
-                <a target="_blank" href="mailto:gabriele.martire@gmail.com">contact me ⇀</a>
-
-                <!-- <a class="social telegram" target="_blank" style="padding: 0px 6px;" href="https://t.me/ ### ?text=DON'T PANIC" >
-                    <i class="fa-solid fa-paper-plane"></i>
-                </a>-->
-                <!-- <a class="social mastodon" target="_blank" style="padding: 0px 6px;" href="https://livellosegreto.it/@gabbros101" >
-                    <i class="fa-brands fa-mastodon"></i>
-                </a> -->
-                <!-- <div class="text-muted" style="padding: 1rem;">
-                    <a target="_blank" href="mailto:gabriele.martire@gmail.com">contact me ⇀</a>
-                </div> -->
-                <div class="text-muted" style="padding: 1rem;">
-                    Rome, Italy
-                </div>
-            </div>
-        </div>
-
-        <div class="card" style="width: auto; border-radius: 13% 11px 14% 11px; border: 1px solid whitesmoke;">
-            <div class="card-body">
-                <h5 class="card-title text-focus">DevOps & Backend Developer @ Tecno-Electric</h5>
-                <!-- <p style="color: whitesmoke;">Lorem ipsum dolor sit amet</p> -->
-                <ul>
-                    <li><span class="code-focus">DevOps</span></li>
-                    <li>
-                        <span class="code-focus">Next</span>
-                        <span class="code-focus">React</span>
-                    </li>
-                    <li>PostgreSQL</li>
-                    <li>git</li>
-                    <li>Docker</li>
-                    <li>Grafana</li>
-                </ul>
-                <a href="https://www.bsmartlabs.com" target="_blank">website</a>
-                <div class="text-muted" style="padding: 1rem;">
-                2021-now
-                </div>
-            </div>
-        </div>
-
-        <div class="card" style="width: auto; border-radius: 3px 26% 7px 11px; border: 1px solid whitesmoke;">
-            <div class="card-body">
-                <h5 class="card-title text-focus">Backend Developer @ bSmart Labs.</h5>
-                <!-- <p style="color: whitesmoke;">Lorem ipsum dolor sit amet</p> -->
-                <ul>
-                    <li><span class="code-focus">Ruby on Rails</span></li>
-                    <li>
-                        <span class="code-focus">JavaScript</span>
-                        <span class="code-focus">HTML5</span>
-                        <span class="code-focus">CSS3</span>
-                    </li>
-                    <li>PostgreSQL</li>
-                    <li>git</li>
-                    <li>Docker</li>
-                    <li>Grafana</li>
-                </ul>
-                <a href="https://www.bsmartlabs.com" target="_blank">website</a>
-                <div class="text-muted" style="padding: 1rem;">
-                2021-now
-                </div>
-            </div>
-        </div>
-
-        <div class="card" style="width: auto; border-radius: 3px 7px 37% 11px; border: 1px solid whitesmoke;">
-            <div class="card-body">
-                <h5 class="card-title text-focus">
-                    Management Engineering @ University of Rome "Niccolò Cusano" 
-                </h5>
-                <a
-                    href="./doc/thesis.pdf"
-                    download="MartireGabriele_s_Thesis"
-                > 
-                    <i class="fa-solid fa-download"></i>ITA thesis
-                </a>
-                <div class="text-muted" style="padding: 1rem;">
-                2018-2024
-                </div>
-            </div>
-        </div>
-
-        <div class="card" style="width: auto; border-radius: 3px 7px 37% 11px; border: 1px solid whitesmoke;">
-            <div class="card-body">
-                <h5 class="card-title">Senior Automation Engineering Developer @ STB SYS Automation</h5>
-                <!-- <p style="color: whitesmoke;">Lorem ipsum dolor sit amet</p> -->
-                <ul>
-                    <li>Automation Engineer</li>
-                    <li>Industrial Network</li>
-                    <li>Robotics</li>
-                    <li>Project Managment</li>
-                </ul>
-                <a href="https://www.stbvalitech.it/service/automation" target="_blank">website</a>
-                <div class="text-muted" style="padding: 1rem;">
-                    2013-2021
-                </div>
-            </div>
-        </div>
-
-        <div class="card" style="width: auto;">
-            <div class="card-body">
-              <a href="./doc/CV_Martire.pdf" download="Curriculum Martire">
-                <i class="fa-solid fa-download"></i>Curriculum vitae
-              </a>
-              <!-- <a href="./doc/CV_Martire.pdf" download="Curriculum Martire">
-                  <br />
-                <i class="fa-solid fa-download"></i>
-                Download CV ENG
-              </a> -->
-            </div>
-        </div>
-
-        <!-- <div class="card" style="width: auto; border-radius: 3px 37% 7px 11px; border: 1px solid whitesmoke;"> -->
-        <div class="card" style="width: auto;">
-            <div class="card-body">
-                <h5 class="card-title text-focus">Side project</h5>
-                <!-- <p style="color: whitesmoke;">Lorem ipsum dolor sit amet</p> -->
-                <ul>
-                    <li>
-                        <span>M2i</span><i class="fa-solid fa-trowel-bricks" style="border: 1px white solid; border-radius: 50%; padding: 4px; margin: 0 4px;"></i>
-                        <span class="code-focus">Next | React</span>
-                        <span class="code-focus">PostgreSQL</span>
-                        <span class="code-focus">Payload CMS</span>
-                    </li>
-                    <li>
-                        <span>R&T.it</span>
-                        <span class="code-focus">React | Typescript</span>
-                        <span class="code-focus">PostgreSQL</span>
-                        <span class="code-focus">Supabase</span>
-                    <li>
-                        <a href="https://gabrielemartire.github.io/DUKE/" class="btn btn-primary" target="_blank">D.U.K.E.</a> (PDF Keywords finder)
-                        <span class="code-focus">JavaScript</span>
-                        <span class="code-focus">Bootstrap</span>
-                        <a href="https://github.com/gabrielemartire/DUKE/" class="btn btn-primary" target="#">
-                            <i class="fa-brands fa-github"></i>
-                        </a>
-                    </li>
-
-                    <li>
-                        <a href="https://www.rubykoans.com/" class="btn btn-primary" target="#">Ruby Koans</a>
-                        <span class="code-focus">Ruby</span>
-                        <a href="https://github.com/gabrielemartire/Ruby_Koans" class="btn btn-primary" target="#">
-                            <i class="fa-brands fa-github"></i>
-                        </a>
-                    </li>
-
-                    <li>
-                        <a href="https://en.wikipedia.org/wiki/Conway%27s_Game_of_Life" class="btn btn-primary" target="#">Game of Life</a>
-                        <span class="code-focus">Ruby</span>
-                        <a href="https://github.com/gabrielemartire/game_of_life" class="btn btn-primary" target="#">
-                            <i class="fa-brands fa-github"></i>
-                        </a>
-                    </li>
-                    <li>
-                        Control Badge Re▲der
-                        <span class="code-focus">Python</span>
-                        <span class="code-focus">MySQL</span>
-                        <a href="https://github.com/gabrielemartire/control_badge_reader" class="btn btn-primary" target="#">
-                            <i class="fa-brands fa-github"></i>
-                        </a>
-                    </li>
-                </ul>
-
-            </div>
-        </div>
-
-        <div class="card" style="width: auto;">
-            <div class="card-body">
-                <p class="text-decript flickering card-title "><span></span></p>  
-                <div class="text-muted" style="padding: 1rem;">
-                    Starting soon
-                </div>
-            </div>
-        </div>
-
-        <div class="card" style="width: auto;">
-            <div class="card-body">
-                <h5 class="card-title text-focus">
-                    Learning path & other things
-                </h5>
-                
-                <ul>
-                    <li>
-                        dev-path
-                        <ul>
-                            <li>
-                                <a href="https://www.udemy.com/course/decodingdevops/" 
-                                    class="btn btn-primary" target="_blank">DevOps Beginners to Advanced</a> (2025)
-                                <!--</li><a href=""><i class="fa-solid fa-download"></i> Certificate</a>-->
-                            </li>
-                            <li>
-                                <a href="https://www.udemy.com/course/the-complete-ruby-on-rails-developer-course/?srsltid=AfmBOop_JmhB_MPxNAiT-biUW-aBGAFJmJbDt_zNYHhGcx1xnFy3iYgl" 
-                                    class="btn btn-primary" target="_blank">Complete Ruby on Rails Developer Course</a> (2024)
-                                <!--</li><a href=""><i class="fa-solid fa-download"></i> Certificate</a>-->
-                            </li>
-                            <li>
-                                
-                                <a href="https://www.udemy.com/course/learn-to-code-with-ruby-lang/?srsltid=AfmBOoqY3-MMDDEJP6wtFkBS-mADdako7GhXvTs2pq6gJMkEOZPZshfH" 
-                                    class="btn btn-primary" target="_blank">Learn to Code with Ruby</a> (2022)
-                                <a
-                                    href="../doc/udemy_LearnToCodeWithRuby.pdf"
-                                    download="Martire CertificateBJS2 on WesBos"
-                                >
-                                <i class="fa-solid fa-download"></i>Certificate</a>
-                            </li>
-                        </ul>
-                        <ul>
-                            <li>
-                                <a href="https://wesbos.com/javascript/01-the-basics/welcome" 
-                                class="btn btn-primary" target="_blank">Beginner JavaScript</a> (2021)
-                                <a 
-                                    href="../doc/wesbos_BeginnerJS.pdf" 
-                                    download="Martire CertificateBJS2 on WesBos"
-                                >
-                                    <i class="fa-solid fa-download"></i>Certificate
-                                </a>
-                            </li>
-                        </ul>
-                    </li>
-                    <!-- <li>
-                        <a href="https://www.codewars.com/users/gabrielemartire/badges" target="_blank">codewars profile</a>
-                    </li> -->
-                    <!--<li>frontendmasters.com
-                        <ul>
-                            <li> Beginner: Your Path to Becoming a Career-Ready Web Developer! (2020)</li>
-                            TO COMPLETE
-                            <li>Design to Code: Make Your Designs Come to Life Through Code!</li>
-                            <li>JavaScript: Write Professional, Modern JavaScript</li>
-                            <li>React.js: Be Productive with React.js, Today's Most Popular Framework</li>
-                            TO DO
-                            <li>Professional: Go From Professional Web Developer to Lead Engineer</li>
-                            <li>Expert: Mind-Expanding Web Development Techniques to Emerging<li>
-                            </li>APIs in the Web Browser</li>
-                            <li>(25%) CSS: Learn CSS, from Laying Out Websites to Performant Animations </li>
-                            <li>Fullstack: Expand Your Abilities and Master the Serve</li>
-                            <li>Node.js: Build Web APIs and Applications with Node.js</li> 
-                            <li>TypeScript: Add Types to Your Web and Node.js Apps with TypeScript</li>
-                            
-                        </ul>
-                    </li>-->
-                    <li>
-                        no-dev-skills
-                        <ul> 
-                            <li> <i class="fa-solid fa-plug"></i> Electronics knowledge</li>
-                            <li> <i class="fa-solid fa-hammer"></i> Woodworking skills</li>
-                            <li> <i class="fa-solid fa-file-excel"></i> Excel skills</li>
-                            <!--
-                            <li> <i class="fa-solid fa-printer"></i> 3D Printing
-                                <ul>
-                                    <li> <a href="#" download="#" ><i class="fa-solid fa-download"></i>PRJCT 1</a></li>
-                                    <li> <a href="#" download="#" ><i class="fa-solid fa-download"></i>PRJCT 2</a></li>
-                                    <li> <a href="#" download="#" ><i class="fa-solid fa-download"></i>PRJCT 3</a></li>
-                                </ul>
-                            </li>
-                            -->
-                        </ul>
-                    </li>
-                    <li>
-                        hobbies
-                        <ul>
-                            <li> 
-                                <i class="fa-solid fa-dungeon"></i> Dungeons & Dragons
-                            </li>
-                            <li> 
-                                <i class="fa-solid fa-film"></i> Movies
-                            </li>
-                            <li> 
-                                <i class="fa-solid fa-hand-holding"></i> Karate
-                            </li>
-                            <li>
-                                <i class="fa-solid fa-basketball"></i> Basketball
-                            </li>
-                            <!--<li>
-                                <i class="fa-solid fa-broom-ball"></i> Broom Ball
-                            </li>
-                            <li>
-                                <i class="fa-solid fa-tractor"></i> Farmer
-                            </li>-->
-                    </li>
-                </ul>
-            </div>
-        </div>
-        <img
-            src="./img/dontpanic.png"
-            alt="ಠ_ಠ"
-            width="60px"
-        />
+        <section class="face back"><div class="gloss"></div>
+          <h2 class="raised">Recapiti</h2>
+          <div class="rule"></div>
+          <ul class="links raised">
+            <li><a href="https://github.com/gabrielemartire" target="_blank" rel="noopener"><span>GitHub</span><span>@gabrielemartire</span></a></li>
+            <li><a href="https://gabrielemartire.github.io/Sito_galattico_per_scansionare_per_finta_un_PDF/" target="_blank" rel="noopener"><span>Scanner galattico</span><span>finto, ma elegante</span></a></li>
+          </ul>
+        </section>
+      </div>
     </div>
-    <script src="./main.js"></script>
-    <script src="./script_gameboy.js"></script>
+    <p class="hint" id="hint">clicca per girarlo</p>
+  </main>
+  <p class="quote">“Guarda che sottile colorazione. Il gusto. Oddio… ha persino la filigrana.”</p>
+
+<script>
+  const tilt = document.getElementById('tilt');
+  const card = document.getElementById('card');
+  const hint = document.getElementById('hint');
+  const faces = card.querySelectorAll('.face');
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  // current and target angles; mouse sets the target, otherwise it floats on its own
+  let rx = 6, ry = -8, tx = 6, ty = -8, lastMove = -1e9;
+
+  document.addEventListener('pointermove', e => {
+    if (e.pointerType !== 'mouse') return;
+    const r = tilt.getBoundingClientRect();
+    const x = (e.clientX - (r.left + r.width / 2)) / (r.width / 2);
+    const y = (e.clientY - (r.top + r.height / 2)) / (r.height / 2);
+    ty = Math.max(-1, Math.min(1, x)) * 18;
+    tx = Math.max(-1, Math.min(1, y)) * -14;
+    lastMove = performance.now();
+  });
+
+  function frame(t) {
+    if (performance.now() - lastMove > 2500) {   // idle: gentle drift
+      tx = 6 + Math.sin(t / 2100) * 6;
+      ty = Math.sin(t / 2900) * 14;
+    }
+    rx += (tx - rx) * 0.08;
+    ry += (ty - ry) * 0.08;
+    const lift = Math.sin(t / 1800) * 5;
+    tilt.style.transform = `translateY(${lift}px) rotateX(${rx}deg) rotateY(${ry}deg)`;
+
+    // light comes from top-left: the sheen slides opposite to the tilt
+    const flipped = card.classList.contains('flipped');
+    const sy = flipped ? -ry : ry;
+    const gx = 50 - sy * 3.2, gy = 50 + rx * 4;
+    const strength = Math.min(1, Math.hypot(rx, ry) / 16);
+    faces.forEach(f => {
+      f.style.setProperty('--gx', gx + '%');
+      f.style.setProperty('--gy', gy + '%');
+      f.style.setProperty('--gp', (50 - sy * 4 + rx * 2) + '%');
+      f.style.setProperty('--ga', (110 + rx * 1.5) + 'deg');
+      f.style.setProperty('--go', (0.35 + strength * 0.65).toFixed(3));
+    });
+    if (!reduce) requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+
+  function flip(e) {
+    if (e.target.closest('a')) return; // links work normally
+    card.classList.toggle('flipped');
+    hint.textContent = card.classList.contains('flipped') ? 'clicca per tornare' : 'clicca per girarlo';
+  }
+  tilt.addEventListener('click', flip);
+  tilt.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); flip(e); } });
+</script>
 </body>
 </html>
