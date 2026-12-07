@@ -107,12 +107,16 @@
   }
   .back { transform: rotateY(180deg); }
 
-  /* raised lettering */
-  .raised {
+  /* debossed (letterpress) lettering: dark inner edge on top, light catch on the bottom.
+     --sx/--sy shift with the tilt so the depth reacts to the light. */
+  :is(.raised, .raised :is(h1, h2, p, span)) {
+    color: rgba(38, 36, 32, .82);
     text-shadow:
-      0 1px 0 rgba(255,255,255,.7),
-      0 -1px 0 rgba(0,0,0,.08);
+      calc(var(--sx, 0) * -1px) calc(-1px + var(--sy, 0) * -1px) 0.5px rgba(0,0,0,.28),
+      calc(var(--sx, 0) * 1px)  calc(1px + var(--sy, 0) * 1px)  0 rgba(255,255,255,.85),
+      0 0 1px rgba(0,0,0,.12);
   }
+  .title, .address, .company, .back h2, .links a span:last-child { color: rgba(70, 66, 58, .85) !important; }
 
   /* front layout */
   .front { padding: 7% 7.5%; display: flex; align-items: center; justify-content: center; }
@@ -266,6 +270,8 @@
       f.style.setProperty('--gp', (50 - sy * 4 + rx * 2) + '%');
       f.style.setProperty('--ga', (110 + rx * 1.5) + 'deg');
       f.style.setProperty('--go', (0.35 + strength * 0.65).toFixed(3));
+      f.style.setProperty('--sx', (sy / 22).toFixed(2));
+      f.style.setProperty('--sy', (-rx / 30).toFixed(2));
     });
     if (!reduce) requestAnimationFrame(frame);
   }
