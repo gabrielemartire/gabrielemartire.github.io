@@ -5,7 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Gabriele Martire</title>
 <meta name="description" content="Gabriele Martire — System Integrator Engineer, Project Manager. Latina, Italia.">
-<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🃏</text></svg>">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600&family=Cormorant+SC:wght@500;600&display=swap" rel="stylesheet">
@@ -70,9 +71,8 @@
     position: relative;
     width: 100%; height: 100%;
     transform-style: preserve-3d;
-    transition: transform 0.9s cubic-bezier(.65,0,.25,1.15);
+    will-change: transform;
   }
-  .card.flipped { transform: rotateY(180deg); }
 
   .face {
     position: absolute; inset: 0;
@@ -191,7 +191,6 @@
   }
 
   @media (prefers-reduced-motion: reduce) {
-    .card { transition-duration: .01s; }
   }
 </style>
 </head>
@@ -225,7 +224,6 @@
 <script>
   const tilt = document.getElementById('tilt');
   const card = document.getElementById('card');
-  const faces = card.querySelectorAll('.face');
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   const portraitMQ = matchMedia('(orientation: portrait) and (max-width: 700px)');
@@ -244,9 +242,18 @@
     lastMove = performance.now();
   });
 
+  // flip: driven here too, so tilt and flip are one smooth motion (no CSS transition fighting JS)
+  const FLIP_MS = 850;
+  let flipFrom = 0, flipTo = 0, flipStart = -1e9;
+  const easeInOut = p => p < .5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2;
+
+  // only touch a CSS variable when its value really changes
+  const last = {};
+  const setVar = (k, v) => { if (last[k] !== v) { last[k] = v; card.style.setProperty(k, v); } };
+
   function frame(t) {
-    const idle = performance.now() - lastMove > 2500;
-    if (idle) {                            // desktop idle: gentle drift
+    const now = performance.now();
+    if (now - lastMove > 2500) {           // idle: gentle drift
       const small = portraitMQ.matches;
       tx = (small ? 3 : 6) + Math.sin(t / 2100) * (small ? 2 : 6);
       ty = Math.sin(t / 2900) * (small ? 4 : 14);
@@ -257,30 +264,40 @@
     const ly = portrait ? -tx : ty;
     rx += (lx - rx) * 0.08;
     ry += (ly - ry) * 0.08;
-    const lift = Math.sin(t / 1800) * (portrait ? 3 : 5);
-    tilt.style.transform = `translateY(${lift}px)${portrait ? ' rotateZ(90deg)' : ''} rotateX(${rx}deg) rotateY(${ry}deg)`;
+    const bob = Math.sin(t / 1800) * (portrait ? 3 : 5);
+    tilt.style.transform = `translateY(${bob.toFixed(2)}px)${portrait ? ' rotateZ(90deg)' : ''} rotateX(${rx.toFixed(2)}deg) rotateY(${ry.toFixed(2)}deg)`;
 
-    // light comes from top-left: the sheen slides opposite to the tilt
-    const flipped = card.classList.contains('flipped');
-    const sy = flipped ? -ry : ry;
-    const gx = 50 - sy * 3.2, gy = 50 + rx * 4;
-    const strength = Math.min(1, Math.hypot(rx, ry) / 16);
-    faces.forEach(f => {
-      f.style.setProperty('--gx', gx + '%');
-      f.style.setProperty('--gy', gy + '%');
-      f.style.setProperty('--gp', (50 - sy * 4 + rx * 2) + '%');
-      f.style.setProperty('--ga', (110 + rx * 1.5) + 'deg');
-      f.style.setProperty('--go', (0.35 + strength * 0.65).toFixed(3));
-      f.style.setProperty('--sx', (sy / 22).toFixed(2));
-      f.style.setProperty('--sy', (-rx / 30).toFixed(2));
-    });
-    if (!reduce) requestAnimationFrame(frame);
+    // flip progress: eased turn, the card lifts toward you mid-way like when you turn it in your hand
+    const p = reduce ? 1 : Math.min(1, (now - flipStart) / FLIP_MS);
+    const angle = flipFrom + (flipTo - flipFrom) * easeInOut(p);
+    const arc = Math.sin(Math.PI * p);
+    card.style.transform = `translateZ(${(arc * 70).toFixed(1)}px) rotateY(${angle.toFixed(2)}deg) rotateX(${(arc * -4).toFixed(2)}deg)`;
+
+    // light comes from top-left: the sheen slides opposite to the tilt (mirrored on the back)
+    const back = Math.cos(angle * Math.PI / 180) < 0;
+    const sy = back ? -ry : ry;
+    const strength = Math.min(1, Math.hypot(rx, ry) / 16 + arc * .6);
+    setVar('--gx', (50 - sy * 3.2).toFixed(1) + '%');
+    setVar('--gy', (50 + rx * 4).toFixed(1) + '%');
+    setVar('--gp', (50 - sy * 4 + rx * 2 + (back ? 1 : -1) * arc * 40).toFixed(1) + '%');
+    setVar('--ga', (110 + rx * 1.5).toFixed(1) + 'deg');
+    setVar('--go', (0.35 + strength * 0.65).toFixed(2));
+    setVar('--sx', (sy / 22).toFixed(2));
+    setVar('--sy', (-rx / 30).toFixed(2));
+    if (!reduce || p < 1) requestAnimationFrame(frame);
   }
   requestAnimationFrame(frame);
 
   function flip(e) {
     if (e.target.closest('a')) return; // links work normally
-    card.classList.toggle('flipped');
+    const now = performance.now();
+    const p = Math.min(1, (now - flipStart) / FLIP_MS);
+    const current = flipFrom + (flipTo - flipFrom) * easeInOut(p);
+    flipFrom = current;
+    flipTo = flipTo === 0 ? 180 : 0;
+    flipStart = now;
+    card.classList.toggle('flipped', flipTo === 180);
+    if (reduce) requestAnimationFrame(frame);
   }
   tilt.addEventListener('click', flip);
   tilt.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); flip(e); } });
