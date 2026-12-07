@@ -244,32 +244,9 @@
     lastMove = performance.now();
   });
 
-  // gyroscope: follows the phone just a little, slowly re-centring on how it's held
-  let gyro = null, b0 = null, g0 = null;
-  function onOrient(e) {
-    if (e.beta == null || e.gamma == null) return;
-    if (b0 === null) { b0 = e.beta; g0 = e.gamma; }
-    b0 += (e.beta - b0) * 0.01;
-    g0 += (e.gamma - g0) * 0.01;
-    gyro = { x: clamp((e.beta - b0) * 0.3, 7), y: clamp((e.gamma - g0) * -0.3, 7) };
-  }
-  function enableGyro() {
-    const D = window.DeviceOrientationEvent;
-    if (!D) return;
-    if (typeof D.requestPermission === 'function') {         // iOS: needs a tap
-      D.requestPermission().then(s => { if (s === 'granted') addEventListener('deviceorientation', onOrient); }).catch(() => {});
-    } else {
-      addEventListener('deviceorientation', onOrient);
-    }
-  }
-  if (!(window.DeviceOrientationEvent && typeof DeviceOrientationEvent.requestPermission === 'function')) enableGyro();
-
   function frame(t) {
     const idle = performance.now() - lastMove > 2500;
-    if (gyro) {                                   // phone: gyro + a whisper of drift
-      tx = gyro.x + 3 + Math.sin(t / 2100) * 1.5;
-      ty = gyro.y + Math.sin(t / 2900) * 2;
-    } else if (idle) {                            // desktop idle: gentle drift
+    if (idle) {                            // desktop idle: gentle drift
       const small = portraitMQ.matches;
       tx = (small ? 3 : 6) + Math.sin(t / 2100) * (small ? 2 : 6);
       ty = Math.sin(t / 2900) * (small ? 4 : 14);
@@ -301,10 +278,8 @@
   }
   requestAnimationFrame(frame);
 
-  let askedGyro = false;
   function flip(e) {
     if (e.target.closest('a')) return; // links work normally
-    if (!askedGyro) { askedGyro = true; if (typeof window.DeviceOrientationEvent?.requestPermission === 'function') enableGyro(); }
     card.classList.toggle('flipped');
   }
   tilt.addEventListener('click', flip);
